@@ -68,7 +68,7 @@ button:focus-visible,
     left: 16px;
     bottom: 16px;
     z-index: 2100;
-    max-width: 420px;
+    max-width: 340px;
     background: #12482F;
     color: #F6EBD6;
     border-radius: 14px;
@@ -90,16 +90,7 @@ button:focus-visible,
 }
 .lgv-cookies__non { background: transparent; color: #F6EBD6; }
 .lgv-cookies__oui { background: #F7D33B; border-color: #F7D33B !important; color: #12482F; }
-.lgv-lien-cookies {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: inherit;
-    font: inherit;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-}
+
 @media (max-width: 575.98px) {
     .lgv-cookies { left: 10px; right: 10px; bottom: 10px; max-width: none; }
 }

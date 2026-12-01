@@ -138,8 +138,7 @@ Array.prototype.forEach.call(document.images, function (img) {
         b.setAttribute('role', 'dialog');
         b.setAttribute('aria-label', 'Choix des cookies de mesure d\'audience');
         b.innerHTML =
-            '<p>Nous aimerions compter les visites du site avec Google Analytics, pour savoir quelles pages vous intéressent. ' +
-            'Acceptez-vous ces cookies de mesure d\'audience&nbsp;?</p>' +
+            '<p>Acceptez-vous les cookies&nbsp;?</p>' +
             '<div class="lgv-cookies__actions">' +
             '<button type="button" class="lgv-cookies__non">Refuser</button>' +
             '<button type="button" class="lgv-cookies__oui">Accepter</button>' +
@@ -158,6 +157,7 @@ Array.prototype.forEach.call(document.images, function (img) {
     else if (choix === null) bandeau();
 
     // Lien « Cookies » dans le pied de page de chaque page
+    // (obligatoire : on doit pouvoir changer d'avis à tout moment)
     var bas = document.querySelector('.pied__bas');
     if (bas) {
         var p = document.createElement('p');
