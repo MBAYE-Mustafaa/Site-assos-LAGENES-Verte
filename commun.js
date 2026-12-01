@@ -88,3 +88,82 @@ Array.prototype.forEach.call(document.images, function (img) {
         test.src = cle;
     });
 })();
+
+// =====================================================================
+// Mesure d'audience (Google Analytics) : chargée UNIQUEMENT si le
+// visiteur l'accepte. Choix conservé 6 mois, modifiable via le lien
+// « Cookies » en bas de chaque page.
+// =====================================================================
+(function () {
+    var GA_ID = 'G-474ZDVGR3M';
+    var CLE = 'lgv-consentement';
+    var SIX_MOIS = 1000 * 60 * 60 * 24 * 182;
+
+    function lireChoix() {
+        try {
+            var c = JSON.parse(localStorage.getItem(CLE));
+            if (c && (Date.now() - c.date) < SIX_MOIS) return c.choix;
+        } catch (e) {}
+        return null;
+    }
+    function enregistrer(choix) {
+        try { localStorage.setItem(CLE, JSON.stringify({ choix: choix, date: Date.now() })); } catch (e) {}
+    }
+    function chargerGA() {
+        if (window.__lgvGA) return;
+        window.__lgvGA = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', GA_ID);
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+        document.head.appendChild(s);
+    }
+    function effacerCookiesGA() {
+        document.cookie.split(';').forEach(function (c) {
+            var nom = c.split('=')[0].trim();
+            if (nom.indexOf('_ga') === 0) {
+                ['', '; domain=.lagenesverte.site', '; domain=lagenesverte.site'].forEach(function (d) {
+                    document.cookie = nom + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+                });
+            }
+        });
+    }
+    function bandeau() {
+        if (document.querySelector('.lgv-cookies')) return;
+        var b = document.createElement('div');
+        b.className = 'lgv-cookies';
+        b.setAttribute('role', 'dialog');
+        b.setAttribute('aria-label', 'Choix des cookies de mesure d\'audience');
+        b.innerHTML =
+            '<p>Nous aimerions compter les visites du site avec Google Analytics, pour savoir quelles pages vous intéressent. ' +
+            'Acceptez-vous ces cookies de mesure d\'audience&nbsp;?</p>' +
+            '<div class="lgv-cookies__actions">' +
+            '<button type="button" class="lgv-cookies__non">Refuser</button>' +
+            '<button type="button" class="lgv-cookies__oui">Accepter</button>' +
+            '</div>';
+        document.body.appendChild(b);
+        b.querySelector('.lgv-cookies__oui').addEventListener('click', function () {
+            enregistrer('oui'); b.remove(); chargerGA();
+        });
+        b.querySelector('.lgv-cookies__non').addEventListener('click', function () {
+            enregistrer('non'); b.remove(); effacerCookiesGA();
+        });
+    }
+
+    var choix = lireChoix();
+    if (choix === 'oui') chargerGA();
+    else if (choix === null) bandeau();
+
+    // Lien « Cookies » dans le pied de page de chaque page
+    var bas = document.querySelector('.pied__bas');
+    if (bas) {
+        var p = document.createElement('p');
+        p.className = 'mb-0';
+        p.innerHTML = '<button type="button" class="lgv-lien-cookies">Cookies</button>';
+        bas.insertBefore(p, bas.lastElementChild);
+        p.querySelector('button').addEventListener('click', bandeau);
+    }
+})();

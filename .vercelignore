@@ -1,0 +1,6 @@
+# Fichiers de travail qui ne doivent pas être publiés sur le site
+.vscode
+.hintrc
+node_modules
+package.json
+package-lock.json
