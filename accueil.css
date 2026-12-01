@@ -74,6 +74,21 @@ body.accueil {
 .retourne.est-retourne .retourne__lettre:nth-child(odd) { color: var(--soleil); }
 .retourne__lettre { transition-property: transform, color; }
 
+/* Pas de contour au clic (Bootstrap ajoutait le contour de focus du navigateur,
+   dessiné autour de chaque lettre). Au clavier, un seul cadre net autour du mot. */
+.retourne {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.retourne:focus,
+.retourne:active { outline: none; box-shadow: none; }
+.retourne:focus-visible {
+    outline: 3px solid var(--soleil);
+    outline-offset: 10px;
+    border-radius: 8px;
+}
+
 .heros__cle {
     font-size: 1rem;
     color: var(--sable);
