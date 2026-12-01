@@ -19,7 +19,7 @@
     }
 
     /* ---------- 3. Don : la barrique qui se remplit ---------- */
-    var PRIX_POUBELLE = 28000;          // 196 000 FCFA / 7 poubelles (bilan 2023-2024)
+    var PRIX_POUBELLE = 24000;          // 168 000 FCFA / 7 poubelles (bilan 2025-2026)
     var MAX_BARRIQUES = 6;
     var NUMERO = '+221762147078';
 

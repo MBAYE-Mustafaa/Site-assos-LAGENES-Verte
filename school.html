@@ -96,6 +96,8 @@
         .cs-photo--grande { grid-row: span 2; }
         .cs-photo--haute { grid-row: span 2; }
         .cs-photo:not(.cs-photo--grande):not(.cs-photo--haute) { aspect-ratio: 4 / 3; }
+        .cs-galerie__annee { font-weight: 700; color: var(--ocre); margin: 2.2rem 0 0 !important; }
+        .cs-galerie--rangee { grid-template-columns: repeat(3, 1fr); grid-template-rows: auto; margin-top: .8rem; }
 
         .cs-zoom { border: 0; padding: 0; background: transparent; max-width: min(92vw, 1100px); max-height: 92vh; }
         .cs-zoom::backdrop { background: rgba(8, 30, 20, .88); }
@@ -109,7 +111,8 @@
         .cs-onglets button { border: 0; background: transparent; padding: .55rem 1.2rem; border-radius: 999px; font-weight: 700; color: var(--barrique); cursor: pointer; font-size: 1rem; }
         .cs-onglets button[aria-selected="true"] { background: var(--barrique); color: #fff; }
         .cs-lecteur { background: var(--barrique-nuit); border-radius: var(--rayon); padding: 1rem; }
-        .cs-lecteur__page { position: relative; aspect-ratio: 16 / 9; background: #0A2A1C; border-radius: 8px; overflow: hidden; }
+        .cs-lecteur__page { position: relative; aspect-ratio: 16 / 9; background: #0A2A1C; border-radius: 8px; overflow: hidden; margin: 0 auto; }
+        .cs-lecteur__page.portrait { aspect-ratio: 1240 / 1755; max-width: min(100%, 600px); }
         .cs-lecteur__page img { width: 100%; height: 100%; object-fit: contain; display: block; transition: opacity .25s; }
         .cs-lecteur__page img.charge { opacity: .35; }
         .cs-lecteur__barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-top: 1rem; color: #fff; }
@@ -138,6 +141,7 @@
             .cs-etapes li::after { display: none; }
             .cs-deux, .cs-appel__boite { grid-template-columns: 1fr; }
             .cs-galerie { grid-template-columns: 1fr 1fr; }
+            .cs-galerie--rangee { grid-template-columns: 1fr 1fr; }
             .cs-photo--grande { grid-column: span 2; grid-row: auto; aspect-ratio: 16 / 10; }
             .cs-photo--haute { grid-row: span 2; }
         }
@@ -238,12 +242,12 @@
         <section class="cs-section" aria-labelledby="titre-chiffres">
             <div class="enveloppe">
                 <h2 id="titre-chiffres">Le projet en chiffres</h2>
-                <p class="cs-intro">Depuis le lancement au début de l'année scolaire 2023, d'après nos bilans d'activités.</p>
+                <p class="cs-intro">Trois années d'action, de 2023 à 2026, d'après nos bilans d'activités.</p>
                 <ul class="cs-chiffres">
-                    <li><strong>2</strong><span>clubs Clean'School, au CEM I et au CEM II de Méckhé</span></li>
-                    <li><strong>17</strong><span>poubelles fabriquées dans des barriques en métal par un ouvrier de Méckhé</span></li>
+                    <li><strong>3</strong><span>clubs Clean'School, au CEM I, au CEM II et au CEM III de Méckhé</span></li>
+                    <li><strong>24</strong><span>poubelles en barriques installées dans les trois collèges</span></li>
                     <li><strong>23</strong><span>polos remis aux bureaux et aux coordinateurs des clubs</span></li>
-                    <li><strong>1</strong><span>satisfecit reçu le 17 mai 2025 pour les services rendus à l'école</span></li>
+                    <li><strong>2</strong><span>reconnaissances : un satisfecit (mai 2025) et une lettre de remerciement du CEM III (mai 2026)</span></li>
                 </ul>
             </div>
         </section>
@@ -317,12 +321,24 @@
                         <img src="images/cs-journee-excellence.webp" alt="Élèves lors des journées d'excellence 2024 du CEM II" loading="lazy"><span>Journées d'excellence 2024, CEM II</span>
                     </button>
                 </div>
+                <p class="cs-galerie__annee">2025-2026, l'arrivée au CEM III</p>
+                <div class="cs-galerie cs-galerie--rangee">
+                    <button type="button" class="cs-photo" data-legende="Membres de l'association et du collège autour d'une poubelle en barrique, année 2025-2026.">
+                        <img src="images/bilan2526-equipe-poubelle.webp" alt="Membres de l'association et du collège autour d'une poubelle en barrique" loading="lazy"><span>Remise d'une poubelle</span>
+                    </button>
+                    <button type="button" class="cs-photo" data-legende="Installation d'une poubelle dans la cour d'un collège, année 2025-2026.">
+                        <img src="images/bilan2526-poubelle-bleue.webp" alt="Installation d'une poubelle bleue dans une cour d'école" loading="lazy" style="object-position:50% 30%"><span>Installation d'une poubelle</span>
+                    </button>
+                    <button type="button" class="cs-photo" data-legende="Remise de matériel de nettoyage et d'hygiène, année 2025-2026.">
+                        <img src="images/bilan2526-equipe-balais.webp" alt="Membres du club avec le matériel de nettoyage offert" loading="lazy"><span>Remise du matériel de nettoyage</span>
+                    </button>
+                </div>
             </div>
         </section>
 
         <dialog class="cs-zoom" id="zoom" aria-label="Photo agrandie">
             <button type="button" id="fermerZoom" aria-label="Fermer"><i class="fas fa-xmark" aria-hidden="true"></i></button>
-            <img id="zoomImage" src="" alt="">
+            <img id="zoomImage" alt="">
             <p id="zoomLegende"></p>
         </dialog>
 
@@ -332,20 +348,21 @@
                 <h2 id="titre-bilans">Nos bilans d'activités</h2>
                 <p class="cs-intro">Feuilletez nos rapports page par page, ou téléchargez-les en PDF.</p>
                 <div class="cs-onglets" role="tablist" aria-label="Choisir un bilan">
-                    <button type="button" role="tab" aria-selected="true" data-bilan="Bil24-25">2024-2025</button>
+                    <button type="button" role="tab" aria-selected="true" data-bilan="Bil25-26">2025-2026</button>
+                    <button type="button" role="tab" aria-selected="false" data-bilan="Bil24-25">2024-2025</button>
                     <button type="button" role="tab" aria-selected="false" data-bilan="Bil23-24">2023-2024</button>
                 </div>
                 <div class="cs-lecteur">
-                    <div class="cs-lecteur__page">
-                        <img id="pageBilan" src="Bilans/Bil24-25/1.jpg" alt="Bilan 2024-2025, page 1 sur 9" width="1920" height="1080">
+                    <div class="cs-lecteur__page portrait" id="cadreBilan">
+                        <img id="pageBilan" src="Bilans/Bil25-26-1.jpg" alt="Bilan 2025-2026, page 1 sur 11" width="1240" height="1755">
                     </div>
                     <div class="cs-lecteur__barre">
                         <div class="cs-lecteur__nav">
                             <button type="button" id="pagePrec" aria-label="Page précédente"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-                            <span class="cs-lecteur__compteur" id="compteur" aria-live="polite">Page 1 / 9</span>
+                            <span class="cs-lecteur__compteur" id="compteur" aria-live="polite">Page 1 / 11</span>
                             <button type="button" id="pageSuiv" aria-label="Page suivante"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
                         </div>
-                        <a class="cs-lecteur__pdf" id="lienPdf" href="Bilans/Bil24-25.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Télécharger le PDF (10 Mo)</a>
+                        <a class="cs-lecteur__pdf" id="lienPdf" href="Bilans/Bil25-26.pdf" download><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Télécharger le PDF (1,2 Mo)</a>
                     </div>
                 </div>
             </div>
@@ -357,7 +374,7 @@
                 <div class="cs-appel__boite">
                     <div>
                         <h2 id="titre-appel">Un club Clean'School dans votre école ?</h2>
-                        <p>Enseignant, élève ou parent : écrivez-nous, nous venons présenter le projet. Prochaine étape prévue : le CEM III de Méckhé.</p>
+                        <p>Enseignant, élève ou parent : écrivez-nous, nous venons présenter le projet. Prochaine étape : une journée de nettoyage dans chacune des 9 écoles élémentaires de Méckhé en 2026-2027.</p>
                     </div>
                     <div class="cs-appel__actions">
                         <a class="bouton bouton--soleil" href="https://wa.me/221762147078?text=Bonjour%20LAGENES%20Verte%2C%20j'aimerais%20ouvrir%20un%20club%20Clean'School%20dans%20mon%20%C3%A9cole." target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i>Proposer mon école</a>
@@ -395,7 +412,7 @@
                         <li><a href="localisation.html">Carte des poubelles</a></li>
                         <li><a href="voirplusloin.html">Qui sommes-nous</a></li>
                         <li><a href="about.html">Nos objectifs</a></li>
-                        <li><a href="Bilans/Bil24-25.pdf">Bilan 2024-2025 (PDF)</a></li>
+                        <li><a href="Bilans/Bil25-26.pdf">Bilan 2025-2026 (PDF)</a></li>
                         <li><a href="Paiement.html">Faire un don</a></li>
                     </ul>
                 </div>
@@ -432,30 +449,37 @@
         zoom.addEventListener('click', function (e) { if (e.target === zoom) zoom.close(); });
 
         /* ---- Lecteur de bilans ---- */
-        var NB_PAGES = 9;
-        var bilan = 'Bil24-25', page = 1;
+        var BILANS = {
+            'Bil25-26': { annee: '2025-2026', pages: 11, portrait: true,  pdf: '1,2 Mo', image: function (n) { return 'Bilans/Bil25-26-' + n + '.jpg'; } },
+            'Bil24-25': { annee: '2024-2025', pages: 9,  portrait: false, pdf: '9 Mo',   image: function (n) { return 'Bilans/Bil24-25/' + n + '.jpg'; } },
+            'Bil23-24': { annee: '2023-2024', pages: 9,  portrait: false, pdf: '10 Mo',  image: function (n) { return 'Bilans/Bil23-24/' + n + '.jpg'; } }
+        };
+        var bilan = 'Bil25-26', page = 1;
         var img = document.getElementById('pageBilan');
+        var cadre = document.getElementById('cadreBilan');
         var compteur = document.getElementById('compteur');
         var prec = document.getElementById('pagePrec');
         var suiv = document.getElementById('pageSuiv');
         var pdf = document.getElementById('lienPdf');
         var onglets = document.querySelectorAll('.cs-onglets button');
 
-        function annee(b) { return b === 'Bil24-25' ? '2024-2025' : '2023-2024'; }
         function afficher() {
+            var b = BILANS[bilan];
             img.classList.add('charge');
             img.onload = function () { img.classList.remove('charge'); };
-            img.src = 'Bilans/' + bilan + '/' + page + '.jpg';
-            img.alt = 'Bilan ' + annee(bilan) + ', page ' + page + ' sur ' + NB_PAGES;
-            compteur.textContent = 'Page ' + page + ' / ' + NB_PAGES;
+            img.src = b.image(page);
+            img.alt = 'Bilan ' + b.annee + ', page ' + page + ' sur ' + b.pages;
+            cadre.classList.toggle('portrait', b.portrait);
+            compteur.textContent = 'Page ' + page + ' / ' + b.pages;
             prec.disabled = page === 1;
-            suiv.disabled = page === NB_PAGES;
+            suiv.disabled = page === b.pages;
             pdf.href = 'Bilans/' + bilan + '.pdf';
+            pdf.lastChild.textContent = ' Télécharger le PDF (' + b.pdf + ')';
             // précharge la page suivante pour un défilement fluide
-            if (page < NB_PAGES) { new Image().src = 'Bilans/' + bilan + '/' + (page + 1) + '.jpg'; }
+            if (page < b.pages) { new Image().src = b.image(page + 1); }
         }
         prec.addEventListener('click', function () { if (page > 1) { page--; afficher(); } });
-        suiv.addEventListener('click', function () { if (page < NB_PAGES) { page++; afficher(); } });
+        suiv.addEventListener('click', function () { if (page < BILANS[bilan].pages) { page++; afficher(); } });
         onglets.forEach(function (o) {
             o.addEventListener('click', function () {
                 onglets.forEach(function (x) { x.setAttribute('aria-selected', 'false'); });
