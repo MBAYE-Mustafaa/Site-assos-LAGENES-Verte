@@ -575,6 +575,17 @@
                 right: 10px;
             }
         }
+        /* Repères de la carte (sans image externe) */
+        .repere-poubelle span {
+            display: grid; place-items: center;
+            width: 34px; height: 34px;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            border: 3px solid #fff;
+            box-shadow: 0 3px 8px rgba(0,0,0,.35);
+        }
+        .repere-poubelle i { transform: rotate(45deg); color: #fff; font-size: 14px; }
+        .pastille { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: .5rem; vertical-align: -2px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -647,19 +658,19 @@
                         <h4 class="mb-0"><i class="fas fa-info-circle mr-2"></i>Informations</h4>
                     </div>
                     <div class="card-body">
-                        <p>Cette carte montre les emplacements des poubelles installées par LAGENES Verte dans le cadre de notre projet Clean'School. Notez que les poubelles ont été confectionnées par un artisan de la ville.</p>
+                        <p>Cette carte montre les emplacements des poubelles installées par LAGENES Verte dans le cadre de notre projet Clean'School. Les poubelles sont fabriquées dans des barriques en métal par un artisan de Méckhé.</p>
                         
                         <div class="alert alert-info">
                             <h5><i class="fas fa-trash mr-2"></i>Légende</h5>
-                            <p class="mb-2"><span class="badge badge-success p-2 mr-2">●</span> Poubelles récentes (avril 2025)</p>
-                            <p class="mb-0"><span class="badge badge-primary p-2 mr-2">●</span> Poubelles anciennes (novembre 2024)</p>
+                            <div id="legende"></div>
                         </div>
 
                         <div class="bin-info-card p-3 bg-light">
                             <h5><i class="fas fa-chart-line bin-icon"></i>Statistiques</h5>
-                            <p class="mb-2"><strong>Total poubelles installées :</strong> 17</p>
-                            <p class="mb-2"><strong>Dernière installation :</strong> 03/04/2025</p>
-                            <p class="mb-0"><strong>Prochaines installations prévues :</strong> Courant 2026</p>
+                            <p class="mb-2"><strong>Total poubelles installées :</strong> <span id="statTotal"></span></p>
+                            <p class="mb-2"><strong>Établissements équipés :</strong> <span id="statEcoles"></span></p>
+                            <p class="mb-2"><strong>Dernière installation :</strong> <span id="statDerniere"></span></p>
+                            <p class="mb-0"><strong>Prochaine étape :</strong> les 9 écoles élémentaires de Méckhé (2026-2027)</p>
                         </div>
                     </div>
                 </div>
@@ -683,23 +694,10 @@
                                         <th>Nombre de poubelles</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>CEM 2 de Méckhé</td>
-                                        <td>10/06/2024</td>
-                                        <td>07</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td>CEM 1 de Méckhé</td>
-                                        <td>03/04/2025</td>
-                                        <td>10</td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="listeEmplacements"></tbody>
                             </table>
                         </div>
-                        <button class="btn btn-success btn-block mt-3">Voir toutes les installations</button>
+                        <button type="button" class="btn btn-success btn-block mt-3" id="recentrer"><i class="fas fa-expand mr-2"></i>Recentrer la carte sur toutes les installations</button>
                     </div>
                 </div>
             </div>
@@ -762,48 +760,64 @@
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
-        // Données des poubelles
+        // =====================================================================
+        // DONNÉES DES POUBELLES : c'est la seule partie à modifier.
+        // Pour une nouvelle installation, ajoutez un bloc { ... } dans la liste.
+        // lat / lng : coordonnées GPS (clic droit sur Google Maps -> copier).
+        // Si lat / lng valent null, l'école apparaît dans le tableau
+        // mais pas encore sur la carte.
+        // =====================================================================
         const bins = [
             {
-                name: "CEM 2 de Méckhé", 
+                name: "CEM 2 de Méckhé",
                 lat: 15.104564913164916,
                 lng: -16.633550226623317,
-                type: "old",
                 date: "10/06/2024",
-                details: "07 poubelles installées dans la cour de l'établissement"
+                annee: "2024",
+                nombre: 7,
+                details: "7 poubelles installées dans la cour de l'établissement"
             },
             {
                 name: "CEM 1 de Méckhé",
                 lat: 15.116746165506584,
                 lng: -16.639259976178025,
-                type: "recent",
                 date: "03/04/2025",
-                details: "10 poubelles installées au sein de la cour de l'école"
+                annee: "2025",
+                nombre: 10,
+                details: "10 poubelles installées dans la cour de l'établissement"
+            },
+            {
+                name: "CEM 3 de Méckhé",
+                lat: 15.111146380852064,
+                lng: -16.62333001132832,
+                date: "Novembre 2026",
+                annee: "2026",
+                nombre: 7,
+                details: "7 poubelles installées dans l'enceinte de l'établissement, après un don de matériel de nettoyage en mai 2026"
             }
         ];
 
-        // Icônes personnalisées
-        const recentBinIcon = L.icon({
-            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',
-            iconSize: [25, 41],
-            iconAnchor: [12, 41],
-            popupAnchor: [1, -34]
-        });
+        // Une couleur par année d'installation
+        const couleurs = { "2024": "#2D6CDF", "2025": "#1E8A4C", "2026": "#E0A100" };
 
-        const oldBinIcon = L.icon({
-            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png',
-            iconSize: [25, 41],
-            iconAnchor: [12, 41],
-            popupAnchor: [1, -34]
-        });
+        function icone(bin) {
+            const c = couleurs[bin.annee] || "#12482F";
+            return L.divIcon({
+                className: "repere-poubelle",
+                html: '<span style="background:' + c + '"><i class="fas fa-trash-can"></i></span>',
+                iconSize: [34, 34],
+                iconAnchor: [17, 34],
+                popupAnchor: [0, -30]
+            });
+        }
 
         // Fonction pour créer les popups
         function createPopupContent(bin) {
             return `
                 <div class="popup-content">
                     <h6 class="mb-2 font-weight-bold">${bin.name}</h6>
-                    <p class="mb-1 small"><strong>Date d'installation:</strong> ${bin.date}</p>
-                    <p class="mb-2 small"><strong>Détails:</strong> ${bin.details}</p>
+                    <p class="mb-1 small"><strong>Installation :</strong> ${bin.date}</p>
+                    <p class="mb-2 small">${bin.details}</p>
                     <div class="text-center">
                         <button class="btn btn-sm btn-success" onclick="reportProblem('${bin.name}')">
                             <i class="fas fa-flag"></i> Signaler un problème
@@ -818,20 +832,51 @@
             window.open('https://wa.me/221762147078?text=' + encodeURIComponent('Bonjour LAGENES Verte, je signale un problème avec les poubelles de : ' + binName), '_blank', 'noopener');
         }
 
-        // Ajout des marqueurs pour chaque poubelle
-        bins.forEach(bin => {
-            const marker = L.marker([bin.lat, bin.lng], {
-                icon: bin.type === "recent" ? recentBinIcon : oldBinIcon
-            }).addTo(map);
-            
-            marker.bindPopup(createPopupContent(bin));
+        // Marqueurs (uniquement pour les écoles dont on connaît la position)
+        const surCarte = bins.filter(bin => bin.lat !== null && bin.lng !== null);
+        const marqueurs = {};
+        surCarte.forEach(bin => {
+            marqueurs[bin.name] = L.marker([bin.lat, bin.lng], { icon: icone(bin), title: bin.name })
+                .addTo(map)
+                .bindPopup(createPopupContent(bin));
         });
 
-        // Centrer la carte sur les marqueurs
-        if (bins.length > 0) {
-            const group = new L.featureGroup(bins.map(bin => L.marker([bin.lat, bin.lng])));
-            map.fitBounds(group.getBounds(), {padding: [20, 20]});
+        function recentrer() {
+            if (surCarte.length > 0) {
+                map.fitBounds(L.latLngBounds(surCarte.map(bin => [bin.lat, bin.lng])), { padding: [40, 40], maxZoom: 15 });
+            }
         }
+        recentrer();
+
+        // Légende, tableau et statistiques sont calculés à partir des données
+        const annees = [...new Set(bins.map(bin => bin.annee))].sort();
+        document.getElementById('legende').innerHTML = annees.map(a => {
+            const ecoles = bins.filter(bin => bin.annee === a).map(bin => bin.name.replace(' de Méckhé', '')).join(', ');
+            return '<p class="mb-2"><span class="pastille" style="background:' + (couleurs[a] || '#12482F') + '"></span>Installées en ' + a + ' (' + ecoles + ')</p>';
+        }).join('');
+
+        document.getElementById('listeEmplacements').innerHTML = bins.map((bin, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${bin.lat !== null ? '<a href="#map" class="voir-sur-carte" data-nom="' + bin.name + '">' + bin.name + '</a>' : bin.name + ' <small class="text-muted">(bientôt sur la carte)</small>'}</td>
+                <td>${bin.date}</td>
+                <td>${bin.nombre}</td>
+            </tr>`).join('') + `
+            <tr class="font-weight-bold">
+                <td></td><td>Total</td><td></td><td>${bins.reduce((t, bin) => t + bin.nombre, 0)}</td>
+            </tr>`;
+
+        document.getElementById('statTotal').textContent = bins.reduce((t, bin) => t + bin.nombre, 0);
+        document.getElementById('statEcoles').textContent = bins.length + ' collèges';
+        document.getElementById('statDerniere').textContent = bins[bins.length - 1].date + ' (' + bins[bins.length - 1].name + ')';
+
+        // Cliquer sur une école du tableau ouvre son repère sur la carte
+        document.querySelectorAll('.voir-sur-carte').forEach(lien => {
+            lien.addEventListener('click', function () {
+                const m = marqueurs[this.dataset.nom];
+                if (m) { map.setView(m.getLatLng(), 16); m.openPopup(); }
+            });
+        });
 
         // Gestion responsive de la carte
         function resizeMap() {
@@ -849,8 +894,9 @@
         });
 
         // Gérer le clic sur "Voir toutes les installations"
-        document.querySelector('.btn-success.btn-block').addEventListener('click', function() {
-            lgvToast('Toutes les installations sont déjà affichées sur la carte.');
+        document.getElementById('recentrer').addEventListener('click', function () {
+            map.closePopup();
+            recentrer();
         });
     </script>
     <script src="commun.js" defer></script>
